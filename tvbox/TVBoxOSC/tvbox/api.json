@@ -116,19 +116,10 @@
             "key": "师兄",
             "name": "师兄 • APP",
             "type": 3,
-            "api": "csp_AppV7",
-            "ext": {
-                "host": "http://appp.dsx.ac/ndsx.php",
-                "version": "4.0.6",
-                "version_number": "4006",
-                "pk_id": "com.qdsj.zxt.hzjc",
-                "build_time": "1790053427039",
-                "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
-                "apk_length": "59954699",
-                "platform": "",
-                "platform_version": "TP1A.220624.014",
-                "user_agent": "Dart/3.11 (dart:io)"
-            }
+            "api": "./py/大师兄.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
         },
         {
             "key": "剧圈99",
@@ -201,6 +192,15 @@
             "name": "悠看 • 影视",
             "type": 3,
             "api": "./py/悠看影视.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+        {
+            "key": "花都影视",
+            "name": "花都 • 影视",
+            "type": 3,
+            "api": "./py/花都影视.py",
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1
@@ -733,20 +733,10 @@
             "key": "瓜子影视",
             "name": "瓜子 • 影视",
             "type": 3,
-            "api": "csp_Gz360",
-            "ext": {
-                "site": [
-                    "https://sdapi.wjwyms.com",
-                    "https://apinew.uozvr.com",
-                    "https://api.w32z7vtd.com",
-                    "https://apinew.qksov.com",
-                    "https://apinew.qwepe.com",
-                    "https://gzapi.45366fut.com",
-                    "https://gzapi.n55zw7th.com",
-                    "https://gzapi.tt9butrf.com",
-                    "https://gzapi.unggfd5u.com"
-                ]
-            }
+            "api": "./py/瓜子APP.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
         },
         {
             "key": "厂长影视",
@@ -844,7 +834,10 @@
             "key": "漫国动漫",
             "name": "漫国 • 动漫",
             "type": 3,
-            "api": "csp_AnimeGHG"
+            "api": "./py/动漫共和国.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
         },
         {
             "key": "荐片",

@@ -86,6 +86,9 @@ def apply_custom_spiders(dest_path):
     replacements = {
         '咕噜': './py/咕噜咕噜.py',
         '橘汁': './py/橘汁.py',
+        '漫国动漫': './py/动漫共和国.py',
+        '师兄': './py/大师兄.py',
+        '瓜子影视': './py/瓜子APP.py',
     }
     # 新增源（依次放在"橘汁"之后）
     new_sites = [
@@ -103,6 +106,15 @@ def apply_custom_spiders(dest_path):
             "name": "悠看 • 影视",
             "type": 3,
             "api": "./py/悠看影视.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+        {
+            "key": "花都影视",
+            "name": "花都 • 影视",
+            "type": 3,
+            "api": "./py/花都影视.py",
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1
@@ -217,7 +229,7 @@ if __name__ == "__main__":
     #修复失效的采集源（一起影视 -> 可用 CMS 接口）
     replace_dead_source(dest_file)
 
-    #部署自定义 T3 爬虫（咕噜咕噜/橘汁/红果/悠看影视）并写入 api.json
+    #按 py/ 里的自定义脚本重写 api.json 的站点条目
     apply_custom_spiders(dest_file)
 
     #添加TX源
