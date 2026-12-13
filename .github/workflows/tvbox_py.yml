@@ -66,7 +66,7 @@ jobs:
       - name: Download and extract file
         run: |
           # 下载 ZIP 文件（替换为你的 URL）
-          DOWNLOAD_URL="https://axisnow.gh-proxy.org/https://github.com/PizazzGY/NewTVBox/raw/refs/heads/main/单线路.zip"
+          DOWNLOAD_URL="https://www.%E5%9B%9B%E6%AC%A1%E5%85%83.com/%E5%8D%95%E7%BA%BF%E8%B7%AF.zip"
           #wget -O  ./temp.zip "$DOWNLOAD_URL"
           wget -O ./temp.zip --no-check-certificate "$DOWNLOAD_URL"
           
