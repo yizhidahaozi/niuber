@@ -57,7 +57,7 @@ jobs:
         run: |
           python3 ./iptv/iptv.py
         env:
-          token: ${{ github.token }}  # 触发自己账号下的 iptv-api
+          token: ${{ secrets.SECRET_TVBOX }}
           owner: 'yizhidahaozi'
           repo: 'iptv-api'
           workflow_id: 'main.yml'
