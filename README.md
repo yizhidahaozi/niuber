@@ -5,11 +5,11 @@
 ## 1、自用TVbox接口
 
 自用地址（本仓库，定时自动更新）：
-- https://raw.githubusercontent.com/yizhidahaozi/niuber/refs/heads/main/niuber.json
+- https://raw.githubusercontent.com/yizhidahaozi/niuber/main/niuber.json
 
 git加速地址：
-- https://cdn.gh-proxy.org/https://raw.githubusercontent.com/yizhidahaozi/niuber/refs/heads/main/niuber.json
-- https://gh-proxy.org/https://raw.githubusercontent.com/yizhidahaozi/niuber/refs/heads/main/niuber.json
+- https://cdn.gh-proxy.org/https://raw.githubusercontent.com/yizhidahaozi/niuber/main/niuber.json
+- https://gh-proxy.org/https://raw.githubusercontent.com/yizhidahaozi/niuber/main/niuber.json
 
 ## 2、自用IPTV
 
