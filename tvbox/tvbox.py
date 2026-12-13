@@ -87,16 +87,27 @@ def apply_custom_spiders(dest_path):
         '咕噜': './py/咕噜咕噜.py',
         '橘汁': './py/橘汁.py',
     }
-    # 新增源（放在"橘汁"之后）
-    new_site = {
-        "key": "红果短剧",
-        "name": "红果 • 短剧",
-        "type": 3,
-        "api": "./py/红果.py",
-        "searchable": 1,
-        "quickSearch": 1,
-        "filterable": 1
-    }
+    # 新增源（依次放在"橘汁"之后）
+    new_sites = [
+        {
+            "key": "红果短剧",
+            "name": "红果 • 短剧",
+            "type": 3,
+            "api": "./py/红果.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+        {
+            "key": "悠看影视",
+            "name": "悠看 • 影视",
+            "type": 3,
+            "api": "./py/悠看影视.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+    ]
 
     try:
         with open(dest_path, 'r', encoding='utf-8') as f:
@@ -117,12 +128,21 @@ def apply_custom_spiders(dest_path):
                 site['filterable'] = 1
                 print(f"✅ 已替换源: {site.get('key')} -> {target}")
 
-        if new_site['api'] in deployed and not any(
-                s.get('api') == new_site['api'] for s in sites):
-            idx = next((i + 1 for i, s in enumerate(sites) if s.get('key') == '橘汁'), 0)
-            sites.insert(idx, new_site)
+        # 从"橘汁"之后开始按 new_sites 顺序补齐缺失的新源（幂等）
+        insert_at = next((i + 1 for i, s in enumerate(sites)
+                          if s.get('key') == '橘汁'), 0)
+        for new_site in new_sites:
+            api = new_site['api']
+            if any(s.get('api') == api for s in sites):
+                if insert_at < len(sites) and sites[insert_at].get('api') == api:
+                    insert_at += 1
+                continue
+            if api not in deployed:
+                continue
+            sites.insert(insert_at, new_site)
+            insert_at += 1
             changed = True
-            print(f"✅ 已新增源: {new_site['key']} -> {new_site['api']}")
+            print(f"✅ 已新增源: {new_site['key']} -> {api}")
 
         if changed:
             with open(dest_path, 'w', encoding='utf-8') as f:
@@ -197,7 +217,7 @@ if __name__ == "__main__":
     #修复失效的采集源（一起影视 -> 可用 CMS 接口）
     replace_dead_source(dest_file)
 
-    #部署自定义 T3 爬虫（咕噜咕噜/橘汁/红果）并写入 api.json
+    #部署自定义 T3 爬虫（咕噜咕噜/橘汁/红果/悠看影视）并写入 api.json
     apply_custom_spiders(dest_file)
 
     #添加TX源

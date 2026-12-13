@@ -52,7 +52,6 @@
             "filterable": 0,
             "ext": "https://www.pjb777.top/ky4kbgq7b273.json"
         },
-
         {
             "key": "咕噜",
             "name": "咕噜 • APP",
@@ -160,6 +159,15 @@
             "filterable": 1
         },
         {
+            "key": "悠看影视",
+            "name": "悠看 • 影视",
+            "type": 3,
+            "api": "./py/悠看影视.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+        {
             "key": "华谊",
             "name": "华谊 • APP",
             "type": 3,
@@ -199,7 +207,6 @@
                 "decrypt": "1"
             }
         },
-
         {
             "key": "蓝鸟",
             "name": "蓝鸟 • APP",
@@ -215,7 +222,6 @@
                 "ua": "okhttp/3.10.0"
             }
         },
-
         {
             "key": "ACFun",
             "name": "ACFun • 合集",
