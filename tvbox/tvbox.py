@@ -64,6 +64,80 @@ def replace_dead_source(dest_path):
         raise
 
 
+def apply_custom_spiders(dest_path):
+    """部署自定义 T3 爬虫源并写入 api.json。
+
+    工作流每次会先删除 ./tvbox/TVBoxOSC/ 再从上游 ZIP 解压，
+    因此自定义脚本必须存放在不受清理影响的 ./tvbox/custom_py/，
+    并在每次生成 api.json 后重新复制 + 重写站点条目。本函数可重复执行。
+    """
+    import shutil
+
+    custom_dir = os.getenv('CUSTOM_PY_DIR', './tvbox/custom_py')
+    py_dir = os.path.join(os.path.dirname(dest_path), 'py')
+    os.makedirs(py_dir, exist_ok=True)
+
+    deployed = set()
+    if os.path.isdir(custom_dir):
+        for name in sorted(os.listdir(custom_dir)):
+            if not name.endswith('.py'):
+                continue
+            shutil.copyfile(os.path.join(custom_dir, name), os.path.join(py_dir, name))
+            deployed.add('./py/' + name)
+            print(f"✅ 已部署自定义爬虫: ./py/{name}")
+    else:
+        print(f"⚠️ 自定义爬虫目录不存在: {custom_dir}")
+
+    # 需要替换掉的失效内置采集源 -> 自定义 T3 爬虫
+    replacements = {
+        '咕噜': './py/咕噜咕噜.py',
+        '橘汁': './py/橘汁.py',
+    }
+    # 新增源（放在"橘汁"之后）
+    new_site = {
+        "key": "红果短剧",
+        "name": "红果 • 短剧",
+        "type": 3,
+        "api": "./py/红果.py",
+        "searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1
+    }
+
+    try:
+        with open(dest_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+
+        sites = data.setdefault('sites', [])
+        changed = False
+
+        for site in sites:
+            target = replacements.get(site.get('key'))
+            if target and target in deployed:
+                if site.get('api') != target:
+                    site['api'] = target
+                    changed = True
+                site.pop('ext', None)
+                site['searchable'] = 1
+                site['quickSearch'] = 1
+                site['filterable'] = 1
+                print(f"✅ 已替换源: {site.get('key')} -> {target}")
+
+        if new_site['api'] in deployed and not any(
+                s.get('api') == new_site['api'] for s in sites):
+            idx = next((i + 1 for i, s in enumerate(sites) if s.get('key') == '橘汁'), 0)
+            sites.insert(idx, new_site)
+            changed = True
+            print(f"✅ 已新增源: {new_site['key']} -> {new_site['api']}")
+
+        if changed:
+            with open(dest_path, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=4, ensure_ascii=False)
+    except Exception as e:
+        print(f"❌ 部署自定义爬虫出错: {str(e)}")
+        raise
+
+
 def modify_json(src_path):
     """修改niuber.json的更新时间"""
     try:
@@ -128,6 +202,9 @@ if __name__ == "__main__":
 
     #修复失效的采集源（一起影视 -> 可用 CMS 接口）
     replace_dead_source(dest_file)
+
+    #部署自定义 T3 爬虫（咕噜咕噜/橘汁/红果）并写入 api.json
+    apply_custom_spiders(dest_file)
 
     #添加TX源
     #addTX2api(dest_file)
