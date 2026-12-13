@@ -42,7 +42,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          token: ${{ secrets.SECRET_TVBOX }}  # 确保有写入权限
+          token: ${{ github.token }}  # fork 无 SECRET_TVBOX，改用内置 token
   
       - name: Set up Python
         uses: actions/setup-python@v6
