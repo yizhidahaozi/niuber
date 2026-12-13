@@ -56,10 +56,10 @@
             "key": "一起影视",
             "name": "一起 • APP",
             "type": 3,
-            "api": "csp_AppYQK",
+            "api": "http://110.42.66.100:12678/api.php/provide/vod/from/kl/",
             "searchable": 1,
             "quickSearch": 1,
-            "filterable": 0
+            "filterable": 1
         },
         {
             "key": "咕噜",

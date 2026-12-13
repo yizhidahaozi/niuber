@@ -36,6 +36,34 @@ def modify_api(src_path, dest_path):
         print(f"❌ 修改api.json出错: {str(e)}")
         raise
 
+def replace_dead_source(dest_path):
+    """修复失效的采集源：把内置的 csp_AppYQK（一起影视）替换为可用的 CMS 采集接口。
+    该接口实测可用（列表/搜索/详情/播放均正常），数据持续更新。
+    """
+    REPLACE_API = "http://110.42.66.100:12678/api.php/provide/vod/from/kl/"
+    try:
+        with open(dest_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+
+        changed = False
+        for site in data.get('sites', []):
+            if site.get('api') == 'csp_AppYQK':
+                site['api'] = REPLACE_API
+                site['searchable'] = 1
+                site['quickSearch'] = 1
+                site['filterable'] = 1
+                site.pop('ext', None)
+                changed = True
+                print(f"✅ 已修复失效源: {site.get('key')} -> {REPLACE_API}")
+
+        if changed:
+            with open(dest_path, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=4, ensure_ascii=False)
+    except Exception as e:
+        print(f"❌ 修复采集源出错: {str(e)}")
+        raise
+
+
 def modify_json(src_path):
     """修改niuber.json的更新时间"""
     try:
@@ -97,6 +125,9 @@ if __name__ == "__main__":
     dest_file = os.getenv('DEST_FILE', './tvbox/TVBoxOSC/tvbox/api.json')
     #修改api.json 添加直播、解析、广告过滤
     modify_api(src_file, dest_file)
+
+    #修复失效的采集源（一起影视 -> 可用 CMS 接口）
+    replace_dead_source(dest_file)
 
     #添加TX源
     #addTX2api(dest_file)
