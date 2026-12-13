@@ -65,28 +65,22 @@ def replace_dead_source(dest_path):
 
 
 def apply_custom_spiders(dest_path):
-    """部署自定义 T3 爬虫源并写入 api.json。
+    """把自定义 T3 爬虫源写入 api.json。
 
-    工作流每次会先删除 ./tvbox/TVBoxOSC/ 再从上游 ZIP 解压，
-    因此自定义脚本必须存放在不受清理影响的 ./tvbox/custom_py/，
-    并在每次生成 api.json 后重新复制 + 重写站点条目。本函数可重复执行。
+    工作流每次会用上游 ZIP 覆盖 api.json，但会在清理时备份并恢复
+    ./tvbox/TVBoxOSC/tvbox/py/ 里的自定义脚本，所以这里只需按实际存在
+    的 py 文件重写站点条目即可。本函数可重复执行。
     """
-    import shutil
-
-    custom_dir = os.getenv('CUSTOM_PY_DIR', './tvbox/custom_py')
     py_dir = os.path.join(os.path.dirname(dest_path), 'py')
-    os.makedirs(py_dir, exist_ok=True)
 
     deployed = set()
-    if os.path.isdir(custom_dir):
-        for name in sorted(os.listdir(custom_dir)):
-            if not name.endswith('.py'):
-                continue
-            shutil.copyfile(os.path.join(custom_dir, name), os.path.join(py_dir, name))
-            deployed.add('./py/' + name)
-            print(f"✅ 已部署自定义爬虫: ./py/{name}")
+    if os.path.isdir(py_dir):
+        for name in sorted(os.listdir(py_dir)):
+            if name.endswith('.py'):
+                deployed.add('./py/' + name)
+        print(f"✅ py 目录共有 {len(deployed)} 个爬虫脚本")
     else:
-        print(f"⚠️ 自定义爬虫目录不存在: {custom_dir}")
+        print(f"⚠️ 爬虫目录不存在: {py_dir}")
 
     # 需要替换掉的失效内置采集源 -> 自定义 T3 爬虫
     replacements = {

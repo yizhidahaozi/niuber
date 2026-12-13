@@ -56,7 +56,15 @@ jobs:
       - name: Clean old files
         run: |
           TARGET_DIR="./tvbox/TVBoxOSC/"  # 目标目录（可修改）
-          
+          BACKUP_DIR="/tmp/tvbox_custom_py"
+
+          # 先备份 py/ 里的自定义爬虫源（上游 ZIP 不含这些文件）
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR"
+          if [ -d "$TARGET_DIR/tvbox/py" ]; then
+            cp -a "$TARGET_DIR/tvbox/py/." "$BACKUP_DIR/"
+          fi
+
           # 清理旧文件（避免冲突）
           if [ -d "$TARGET_DIR" ]; then
             rm -rf "$TARGET_DIR"
@@ -71,8 +79,12 @@ jobs:
           wget -O ./temp.zip --no-check-certificate "$DOWNLOAD_URL"
           
           # 解压到目标目录
-          unzip ./temp.zip -d tvbox/
-          
+          unzip -o ./temp.zip -d tvbox/
+
+          # 恢复自定义爬虫源（-n 不覆盖 ZIP 自带的同名文件）
+          mkdir -p ./tvbox/TVBoxOSC/tvbox/py
+          cp -an /tmp/tvbox_custom_py/. ./tvbox/TVBoxOSC/tvbox/py/ 2>/dev/null || true
+
           # 删除临时 ZIP 文件
           rm -f ./temp.zip
   
