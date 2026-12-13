@@ -1418,15 +1418,6 @@
             "filterable": 0,
             "changeable": 0,
             "hide": 1
-        },
-        {
-            "key": "__手动添加测试__",
-            "name": "测试 • 手动",
-            "type": 3,
-            "api": "http://example.com/test",
-            "searchable": 0,
-            "quickSearch": 0,
-            "filterable": 0
         }
     ],
     "lives": [
