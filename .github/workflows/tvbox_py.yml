@@ -96,6 +96,11 @@ jobs:
           DEST_FILE: './tvbox/TVBoxOSC/tvbox/api.json'    # 目标 JSON 文件路径
           JSON_FILE: './niuber.json'    # 目标 JSON 文件路径
   
+      - name: Sync source api.json
+        run: |
+          # 保持两份 api.json 完全一致（源配置供下次运行读取 lives/parses/ads）
+          cp ./tvbox/TVBoxOSC/tvbox/api.json ./tvbox/api.json
+
       - name: Commit and push changes
         run: |
           git config --global user.name 'github-actions[bot]'
