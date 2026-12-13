@@ -56,13 +56,13 @@ jobs:
       - name: Clean old files
         run: |
           TARGET_DIR="./tvbox/TVBoxOSC/"  # 目标目录（可修改）
-          BACKUP_DIR="/tmp/tvbox_custom_py"
+          BACKUP_DIR="/tmp/tvbox_user_backup"
 
-          # 先备份 py/ 里的自定义爬虫源（上游 ZIP 不含这些文件）
+          # 清理前给当前整个目录做快照（含手动添加的文件与手工改过的 api.json）
           rm -rf "$BACKUP_DIR"
           mkdir -p "$BACKUP_DIR"
-          if [ -d "$TARGET_DIR/tvbox/py" ]; then
-            cp -a "$TARGET_DIR/tvbox/py/." "$BACKUP_DIR/"
+          if [ -d "$TARGET_DIR" ]; then
+            cp -a "$TARGET_DIR/." "$BACKUP_DIR/"
           fi
 
           # 清理旧文件（避免冲突）
@@ -81,9 +81,9 @@ jobs:
           # 解压到目标目录
           unzip -o ./temp.zip -d tvbox/
 
-          # 恢复自定义爬虫源（-n 不覆盖 ZIP 自带的同名文件）
-          mkdir -p ./tvbox/TVBoxOSC/tvbox/py
-          cp -an /tmp/tvbox_custom_py/. ./tvbox/TVBoxOSC/tvbox/py/ 2>/dev/null || true
+          # 恢复快照里 ZIP 没有的文件（-n 不覆盖 ZIP 自带的同名文件，保证上游更新生效）
+          mkdir -p ./tvbox/TVBoxOSC
+          cp -an /tmp/tvbox_user_backup/. ./tvbox/TVBoxOSC/ 2>/dev/null || true
 
           # 删除临时 ZIP 文件
           rm -f ./temp.zip
@@ -95,6 +95,7 @@ jobs:
           SRC_FILE: './tvbox/api.json'  # 源 JSON 文件路径
           DEST_FILE: './tvbox/TVBoxOSC/tvbox/api.json'    # 目标 JSON 文件路径
           JSON_FILE: './niuber.json'    # 目标 JSON 文件路径
+          USER_API_BACKUP: '/tmp/tvbox_user_backup/tvbox/api.json'  # 清理前的配置快照
   
       - name: Sync source api.json
         run: |

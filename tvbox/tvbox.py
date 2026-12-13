@@ -164,6 +164,73 @@ def apply_custom_spiders(dest_path):
         raise
 
 
+def merge_user_changes(dest_path):
+    """把清理前快照里手动添加的内容补回新配置。
+
+    以「上游 ZIP + 补丁」生成的新配置为基础（上游更新照常生效），
+    只补回快照/源配置里有、而新配置里没有的站点与直播/解析项。
+    站点按 key 判重（补丁会改 api，不能用整条内容判重）；
+    直播/解析按名称判重，避免重复追加分组。可重复执行。
+    """
+    backup_path = os.getenv('USER_API_BACKUP', '/tmp/tvbox_user_backup/tvbox/api.json')
+    src_path = os.getenv('SRC_FILE', './tvbox/api.json')
+    try:
+        with open(dest_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+
+        snapshots = []
+        for p in (backup_path, src_path):
+            if not os.path.isfile(p):
+                continue
+            try:
+                with open(p, 'r', encoding='utf-8') as f:
+                    snapshots.append((p, json.load(f)))
+            except Exception as e:
+                print(f"⚠️ 跳过无法解析的快照 {p}: {e}")
+
+        changed = False
+
+        # 站点：按 key 判重
+        sites = data.setdefault('sites', [])
+        keys = {s.get('key') for s in sites if isinstance(s, dict)}
+        for p, old in snapshots:
+            for s in old.get('sites', []):
+                if isinstance(s, dict) and s.get('key') and s['key'] not in keys:
+                    sites.append(s)
+                    keys.add(s['key'])
+                    changed = True
+                    print(f"✅ 保留手动添加的站点: {s['key']} (来自 {os.path.basename(p)})")
+
+        # 直播/解析：按名称判重，只补整组缺失的项
+        for attr in ('lives', 'parses'):
+            cur = data.get(attr)
+            if not isinstance(cur, list):
+                continue
+            def name_of(x):
+                return x.get('name') or x.get('group') or x.get('title') if isinstance(x, dict) else None
+            names = {name_of(x) for x in cur}
+            for p, old in snapshots:
+                oldlist = old.get(attr)
+                if not isinstance(oldlist, list):
+                    continue
+                for item in oldlist:
+                    n = name_of(item)
+                    if n and n not in names:
+                        cur.append(item)
+                        names.add(n)
+                        changed = True
+                        print(f"✅ 保留手动添加的 {attr} 项: {n} (来自 {os.path.basename(p)})")
+
+        if changed:
+            with open(dest_path, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=4, ensure_ascii=False)
+        else:
+            print("ℹ️ 无需补回的手动内容")
+    except Exception as e:
+        print(f"❌ 合并手动内容出错: {str(e)}")
+        raise
+
+
 def modify_json(src_path):
     """修改niuber.json的更新时间"""
     try:
@@ -231,6 +298,9 @@ if __name__ == "__main__":
 
     #按 py/ 里的自定义脚本重写 api.json 的站点条目
     apply_custom_spiders(dest_file)
+
+    #把清理前快照里手动添加的站点/直播/解析补回来
+    merge_user_changes(dest_file)
 
     #添加TX源
     #addTX2api(dest_file)
