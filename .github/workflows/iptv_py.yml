@@ -10,7 +10,7 @@ on:
 
 jobs:
   process-files:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: 清除action运行记录（保留10条）
@@ -57,7 +57,7 @@ jobs:
         run: |
           python3 ./iptv/iptv.py
         env:
-          token: ${{ secrets.SECRET_TVBOX }}  # token
+          token: ${{ github.token }}  # fork 无 SECRET_TVBOX
           owner: 'niuber'
           repo: 'iptv-api'
           workflow_id: 'main.yml'
