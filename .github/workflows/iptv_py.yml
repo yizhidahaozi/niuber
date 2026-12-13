@@ -57,7 +57,7 @@ jobs:
         run: |
           python3 ./iptv/iptv.py
         env:
-          token: ${{ github.token }}  # fork 无 SECRET_TVBOX
+          token: ${{ secrets.SECRET_TVBOX }}  # token
           owner: 'niuber'
           repo: 'iptv-api'
           workflow_id: 'main.yml'
